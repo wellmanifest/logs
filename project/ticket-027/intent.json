@@ -1,0 +1,114 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-027",
+  "summary": "Extend wellmanifest/logs with uribus autonomy integration profile and guide",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-027/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "contracts/uribus-autonomy.profile.v1.json",
+    "contracts/uribus-autonomy.schema.v1.json",
+    "docs/README.md",
+    "docs/information/uribus-autonomy-integration.md",
+    "standard/logs_check.py",
+    "standard/logs_selftest.py",
+    "standard/test_uribus_autonomy_check.py",
+    "standard/uribus_autonomy_check.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md",
+    "contracts/logs.contract.json",
+    "contracts/logs.contract.v0.3.json",
+    "contracts/logs.contract.v0.4.json",
+    "contracts/logs.contract.v0.5.json",
+    "contracts/urtlog-bridge.schema.v1.json",
+    "contracts/urtlog-bridge.profile.v1.json",
+    "contracts/uritime-integration.schema.v1.json",
+    "contracts/uritime-integration.profile.v1.json",
+    "proto/**"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "535a197852a4a4b023e3f796fa8f7874039a11eb",
+    "targetBranch": "main",
+    "outcome": "Add closed JSON schema, reference profile, dependency-free conformance checker wired into logs_check.py and logs_selftest.py, adversarial unit tests, and normative information guide specifying full UriBus autonomy integration across services, devices, applications, code, permissions, delegation, decisions, evals, shared host ledgers, and read-only CQRS sinks.",
+    "nonGoals": [
+      "No edits to immutable v0.2-v0.5 contracts, urtlog-bridge.schema/profile v1, uritime-integration.schema/profile v1, proto/v0.5, or historical logs/*.jsonl streams",
+      "No runtime bus daemon, storage daemon, README.md, or CHANGELOG.md changes"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 40,
+    "budgets": {
+      "maxImplementationFiles": 8,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend wellmanifest/logs additively with contracts/uribus-autonomy.schema.v1.json, contracts/uribus-autonomy.profile.v1.json, standard/uribus_autonomy_check.py (wired into logs_check.py as 'uribus-autonomy' and exercised in logs_selftest.py), adversarial unit tests in standard/test_uribus_autonomy_check.py, and docs/information/uribus-autonomy-integration.md.",
+      "components": [
+        {
+          "name": "uribus-autonomy-contract",
+          "paths": [
+            "contracts/uribus-autonomy.schema.v1.json",
+            "contracts/uribus-autonomy.profile.v1.json"
+          ]
+        },
+        {
+          "name": "uribus-autonomy-conformance",
+          "paths": [
+            "standard/uribus_autonomy_check.py",
+            "standard/logs_check.py",
+            "standard/logs_selftest.py",
+            "standard/test_uribus_autonomy_check.py"
+          ]
+        },
+        {
+          "name": "uribus-autonomy-docs",
+          "paths": [
+            "docs/information/uribus-autonomy-integration.md",
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive 'uribus-autonomy' subcommand in standard/logs_check.py"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-027 commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 standard/logs_check.py uribus-autonomy --root .",
+          "python3 standard/logs_check.py uritime-integration --root .",
+          "python3 standard/logs_check.py urtlog-bridge --root .",
+          "python3 standard/logs_check.py validate --root .",
+          "python3 standard/logs_check.py self-test",
+          "python3 -m unittest discover -s standard -p 'test_*.py' -v",
+          "./project/governance-check.sh --base origin/main",
+          "wellman check --root ."
+        ],
+        "evidence": "All existing logs conformance checks, new uribus-autonomy profile checks, self-test adversarial checks, unit tests, wellmanifest/docs checks, wellman check, and governance gates pass."
+      }
+    ]
+  }
+}

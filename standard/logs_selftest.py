@@ -15,6 +15,7 @@ from standard import logs_primitives as _p
 from standard import logs_selftest_fixtures as _f
 from standard import logs_subvalidators as _s
 from standard import uritime_integration_check as _ui
+from standard import uribus_autonomy_check as _ua
 from standard import urtlog_bridge_check as _ub
 
 
@@ -486,4 +487,5 @@ def run_self_test(source: Path) -> None:
         _check_continuity_cases(source, temporary)
         _check_docs_requests_and_adoption(source, temporary)
         _check_uritime_profiles(source, temporary)
+        _ua.run_uribus_autonomy_selftest(source, temporary)
     print("logs conformance self-test: PASS (continuity and adversarial checks)")

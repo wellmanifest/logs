@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.dev/schemas/logs/uribus-autonomy-profile.v1.json",
+  "title": "wellmanifest/logs UriBus Autonomy Integration Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "extendsProfile",
+    "placement",
+    "busArchitecture",
+    "routeFamilies",
+    "accessAndDelegation",
+    "storageAndCqrs",
+    "autonomyBoundaries",
+    "verification"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "./uribus-autonomy.schema.v1.json"
+    },
+    "schema": {
+      "const": "wellmanifest.logs/uribus-autonomy-profile/v1"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "extendsProfile": {
+      "const": "wellmanifest.logs/uritime-integration-profile/v1"
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "home",
+        "shape",
+        "runtimeImplementations",
+        "adopt"
+      ],
+      "properties": {
+        "home": { "const": "wellmanifest" },
+        "shape": { "const": "domain_pack" },
+        "runtimeImplementations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
+          }
+        },
+        "adopt": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^wellmanifest/[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "busArchitecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uriScheme",
+        "canonicalPrefix",
+        "requirePlanToLogPair",
+        "forbidDirectUrtlogBypass",
+        "requireSharedHostLedger",
+        "forbidIsolatedContainerLedger",
+        "requireBucketedIdempotencyForPolls",
+        "minReadPollIdempotencyWindowSec"
+      ],
+      "properties": {
+        "uriScheme": { "const": "proc" },
+        "canonicalPrefix": { "const": "proc://uribus/" },
+        "requirePlanToLogPair": { "const": true },
+        "forbidDirectUrtlogBypass": { "const": true },
+        "requireSharedHostLedger": { "const": true },
+        "forbidIsolatedContainerLedger": { "const": true },
+        "requireBucketedIdempotencyForPolls": { "const": true },
+        "minReadPollIdempotencyWindowSec": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        }
+      }
+    },
+    "routeFamilies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredFamilies",
+        "canonicalCoreRoutes",
+        "forbiddenBusRoutes",
+        "forbidHandlerShadowing"
+      ],
+      "properties": {
+        "requiredFamilies": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "system",
+              "permissions",
+              "delegation",
+              "registry",
+              "task",
+              "decision",
+              "eval",
+              "telemetry",
+              "sandbox",
+              "device",
+              "app",
+              "code"
+            ]
+          }
+        },
+        "canonicalCoreRoutes": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 48,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^proc://uribus/[a-z0-9-]+/[a-z0-9/-]+$"
+          }
+        },
+        "forbiddenBusRoutes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^proc://uribus/[a-z0-9-]+/[a-z0-9/-]+$"
+          }
+        },
+        "forbidHandlerShadowing": { "const": true }
+      }
+    },
+    "accessAndDelegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accessContextFailClosed",
+        "requireExplicitRoleAllowlist",
+        "forbidWildcardRoles",
+        "requireCryptographicGrantVerification",
+        "requireRevocationSync",
+        "vaultRedactionDefault",
+        "forbidUnboundReplay"
+      ],
+      "properties": {
+        "accessContextFailClosed": { "const": true },
+        "requireExplicitRoleAllowlist": { "const": true },
+        "forbidWildcardRoles": { "const": true },
+        "requireCryptographicGrantVerification": { "const": true },
+        "requireRevocationSync": { "const": true },
+        "vaultRedactionDefault": { "const": true },
+        "forbidUnboundReplay": { "const": true }
+      }
+    },
+    "storageAndCqrs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hotStoreMode",
+        "cqrsReplicatorReadOnly",
+        "requireHashChainVerificationOnReplicate",
+        "requireAtomicWatermark",
+        "supportedCqrsSinks",
+        "forbidDirectSqliteMutationByConsumers"
+      ],
+      "properties": {
+        "hotStoreMode": {
+          "enum": [
+            "sqlite-wal-or-lmdb",
+            "lmdb"
+          ]
+        },
+        "cqrsReplicatorReadOnly": { "const": true },
+        "requireHashChainVerificationOnReplicate": { "const": true },
+        "requireAtomicWatermark": { "const": true },
+        "supportedCqrsSinks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "postgres-es-v2",
+              "clickhouse-http",
+              "ndjson-partition"
+            ]
+          }
+        },
+        "forbidDirectSqliteMutationByConsumers": { "const": true }
+      }
+    },
+    "autonomyBoundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "busGrantsExecutionAuthority",
+        "busGrantsLeaseAuthority",
+        "busGrantsMergeAuthority",
+        "requireIndependentValidatorForMerge",
+        "recordHumanOverrideDistinctly"
+      ],
+      "properties": {
+        "busGrantsExecutionAuthority": { "const": false },
+        "busGrantsLeaseAuthority": { "const": false },
+        "busGrantsMergeAuthority": { "const": false },
+        "requireIndependentValidatorForMerge": { "const": true },
+        "recordHumanOverrideDistinctly": { "const": true }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requireNegativeBoundaryTests",
+        "requirePlanToLogRatioTests",
+        "requireLiveSmokeVerification",
+        "forbidPytestMarkSkip",
+        "forbidSecretLikeTestLiterals"
+      ],
+      "properties": {
+        "requireNegativeBoundaryTests": { "const": true },
+        "requirePlanToLogRatioTests": { "const": true },
+        "requireLiveSmokeVerification": { "const": true },
+        "forbidPytestMarkSkip": { "const": true },
+        "forbidSecretLikeTestLiterals": { "const": true }
+      }
+    }
+  }
+}

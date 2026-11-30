@@ -1,0 +1,115 @@
+{
+  "$schema": "./uribus-autonomy.schema.v1.json",
+  "schema": "wellmanifest.logs/uribus-autonomy-profile/v1",
+  "version": "1.0.0",
+  "extendsProfile": "wellmanifest.logs/uritime-integration-profile/v1",
+  "placement": {
+    "home": "wellmanifest",
+    "shape": "domain_pack",
+    "runtimeImplementations": [
+      "uritime/uribus",
+      "uritime/urtlog",
+      "heyasa/heyasa",
+      "heyasa/self-healing-sandboxes",
+      "heyasa/twinpilot",
+      "heyasa/willman",
+      "heyasa/willmux",
+      "semcod/planfile",
+      "tellmesh/tellmesh"
+    ],
+    "adopt": [
+      "wellmanifest/logs",
+      "wellmanifest/autonomy",
+      "wellmanifest/poa",
+      "wellmanifest/uriprocess",
+      "wellmanifest/data-plane",
+      "wellmanifest/data-gateway",
+      "wellmanifest/docs"
+    ]
+  },
+  "busArchitecture": {
+    "uriScheme": "proc",
+    "canonicalPrefix": "proc://uribus/",
+    "requirePlanToLogPair": true,
+    "forbidDirectUrtlogBypass": true,
+    "requireSharedHostLedger": true,
+    "forbidIsolatedContainerLedger": true,
+    "requireBucketedIdempotencyForPolls": true,
+    "minReadPollIdempotencyWindowSec": 60
+  },
+  "routeFamilies": {
+    "requiredFamilies": [
+      "system",
+      "permissions",
+      "delegation",
+      "registry",
+      "task",
+      "decision",
+      "eval",
+      "telemetry",
+      "sandbox",
+      "device",
+      "app",
+      "code"
+    ],
+    "canonicalCoreRoutes": [
+      "proc://uribus/system/ping",
+      "proc://uribus/permissions/check",
+      "proc://uribus/delegation/compile",
+      "proc://uribus/delegation/authorize",
+      "proc://uribus/delegation/approval/register",
+      "proc://uribus/delegation/approval/revoke",
+      "proc://uribus/registry/search",
+      "proc://uribus/registry/poa",
+      "proc://uribus/task/plan",
+      "proc://uribus/task/execute",
+      "proc://uribus/task/status",
+      "proc://uribus/decision/d1",
+      "proc://uribus/eval/record",
+      "proc://uribus/eval/circuit-breaker",
+      "proc://uribus/eval/scorecard",
+      "proc://uribus/telemetry/reuse-summary",
+      "proc://uribus/metrics/plan-to-log",
+      "proc://uribus/sandbox/last-check"
+    ],
+    "forbiddenBusRoutes": [
+      "proc://uribus/brief/get"
+    ],
+    "forbidHandlerShadowing": true
+  },
+  "accessAndDelegation": {
+    "accessContextFailClosed": true,
+    "requireExplicitRoleAllowlist": true,
+    "forbidWildcardRoles": true,
+    "requireCryptographicGrantVerification": true,
+    "requireRevocationSync": true,
+    "vaultRedactionDefault": true,
+    "forbidUnboundReplay": true
+  },
+  "storageAndCqrs": {
+    "hotStoreMode": "sqlite-wal-or-lmdb",
+    "cqrsReplicatorReadOnly": true,
+    "requireHashChainVerificationOnReplicate": true,
+    "requireAtomicWatermark": true,
+    "supportedCqrsSinks": [
+      "postgres-es-v2",
+      "clickhouse-http",
+      "ndjson-partition"
+    ],
+    "forbidDirectSqliteMutationByConsumers": true
+  },
+  "autonomyBoundaries": {
+    "busGrantsExecutionAuthority": false,
+    "busGrantsLeaseAuthority": false,
+    "busGrantsMergeAuthority": false,
+    "requireIndependentValidatorForMerge": true,
+    "recordHumanOverrideDistinctly": true
+  },
+  "verification": {
+    "requireNegativeBoundaryTests": true,
+    "requirePlanToLogRatioTests": true,
+    "requireLiveSmokeVerification": true,
+    "forbidPytestMarkSkip": true,
+    "forbidSecretLikeTestLiterals": true
+  }
+}
