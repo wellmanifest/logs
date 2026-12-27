@@ -29,6 +29,7 @@ from standard.logs_contract import (
 )
 from standard.logs_events import (
     calculate_event_hash,
+    validate_adopter_streams,
     validate_event,
     validate_repository,
     validate_request,
@@ -189,6 +190,7 @@ __all__ = [
     "sha256_file",
     "validate_adopted_error_catalog",
     "validate_adopted_event_schema",
+    "validate_adopter_streams",
     "validate_continuity",
     "validate_diagnostic",
     "validate_error_definition",
@@ -233,6 +235,11 @@ def build_parser() -> argparse.ArgumentParser:
     request.add_argument("--root", type=Path, default=Path("."))
     request.add_argument("--request", type=Path, required=True)
     request.add_argument("--format", choices=("text", "json"), default="text")
+    streams = subparsers.add_parser(
+        "streams", help="validate logs/*.jsonl of an adopting repository"
+    )
+    streams.add_argument("--root", type=Path, default=Path("."))
+    streams.add_argument("--format", choices=("text", "json"), default="text")
     adoption = subparsers.add_parser(
         "adoption", help="validate a consumer's adopted event schema"
     )
@@ -287,6 +294,10 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
     if args.command == "validate":
         result = validate_repository(root)
+        print_report(result, args.format)
+        return 0 if result["valid"] else 1
+    if args.command == "streams":
+        result = validate_adopter_streams(source_root, root)
         print_report(result, args.format)
         return 0 if result["valid"] else 1
     if args.command == "adoption":

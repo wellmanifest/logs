@@ -427,3 +427,22 @@ def validate_repository(root: Path) -> dict[str, Any]:
     return _p.report(
         findings, contract_sha, streams_checked, events_checked, errors_checked
     )
+
+
+def validate_adopter_streams(standard: Path, root: Path) -> dict[str, Any]:
+    """Check the streams of an adopting repository with this standard's contract.
+
+    The adopter needs no copy of the contract. Its error events use the error
+    definitions of this standard, because the event schema closes that list.
+    """
+    findings: list[_p.Finding] = []
+    contract_sha = ""
+    streams = events = 0
+    catalog: dict[str, dict[str, Any]] = {}
+    try:
+        bundle, contract_sha = _c.load_contract(standard)
+        catalog = _a.load_error_catalog(standard, bundle)
+        streams, events = validate_streams(root, bundle, catalog)
+    except _p.ContractFailure as error:
+        findings.append(_p.finding(error))
+    return _p.report(findings, contract_sha, streams, events, len(catalog))
