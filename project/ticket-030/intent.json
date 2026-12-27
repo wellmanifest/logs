@@ -1,0 +1,85 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-030",
+  "summary": "Validate the event streams of an adopting repository",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-030/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/logs_check.py",
+    "standard/logs_events.py",
+    "standard/test_streams_check.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "182034ff2f6bad30ff02083b2bcfc978134835dc",
+    "targetBranch": "main",
+    "outcome": "An adopting repository can check its own logs/*.jsonl with the streams command. It needs no copy of the contract.",
+    "nonGoals": [
+      "No change of the event schema, contract or stream rules",
+      "No change of existing consumer streams"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse validate_streams with the contract and error catalog of the standard and the streams of the adopter.",
+      "components": [
+        {
+          "name": "logs-streams-conformance",
+          "paths": [
+            "standard/logs_check.py",
+            "standard/logs_events.py",
+            "standard/test_streams_check.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Additive 'streams' subcommand in standard/logs_check.py"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket-030 commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -B standard/test_streams_check.py"
+        ],
+        "evidence": "3 tests pass"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -B standard/logs_check.py self-test"
+        ],
+        "evidence": "self-test and 4 existing test modules pass"
+      }
+    ]
+  }
+}
